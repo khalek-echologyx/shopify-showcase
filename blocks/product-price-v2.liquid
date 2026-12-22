@@ -1,0 +1,91 @@
+{% assign product = closest.product %}
+
+{% if product != blank %}
+    <div
+    class="product-price"
+    {{ block.shopify_attributes }}
+    style="
+    --price-font-size: {{ block.settings.font-size }}px;
+    --price-font-weight: {{ block.settings.font-weight }};
+    --price-color: {{ block.settings.color }};
+    --price-text-alignment: {{ block.settings.text_alignment }}
+    "
+    >
+        {{ product.price | money }}
+    </div>
+{% endif %}
+
+{% schema %}
+    {
+        "name": "Product Price V2",
+        "settings": [
+            {   
+                "type": "range",
+                "id": "font-size",
+                "label": "Font size",
+                "min": 12,
+                "max": 42,
+                "step": 1,
+                "default": 22,
+                "unit": "px"
+            },
+            {
+                "type": "select",
+                "id": "font-weight",
+                "label": "Font weight",
+                "options": [
+                    {
+                        "value": "normal",
+                        "label": "Normal"
+                    },
+                    {
+                        "value": "bold",
+                        "label": "Bold"
+                    }
+                ],
+                "default": "normal"
+            },
+            {
+                "type": "color",
+                "id": "color",
+                "label": "Color",
+                "default": "#000000"
+            },
+            {
+                "type": "select",
+                "id": "text_alignment",
+                "label": "Text alignment",
+                "options": [
+                    {
+                        "value": "left",
+                        "label": "Left"
+                    },
+                    {
+                        "value": "center",
+                        "label": "Center"
+                    },
+                    {
+                        "value": "right",
+                        "label": "Right"
+                    }
+                ],
+                "default": "left"
+            }
+        ],
+        "presets": [
+            {
+                "name": "Product Price V2",
+                "category": "Product"
+            }
+        ]
+    }
+{% endschema %}
+
+{% stylesheet %}
+    .product-price{
+        font-size: var(--price-font-size);
+        font-weight: var(--price-font-weight);
+        color: var(--price-color);
+        text-align: var(--price-text-alignment);
+    }
+{% endstylesheet %}

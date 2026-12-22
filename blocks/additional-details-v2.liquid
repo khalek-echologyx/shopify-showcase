@@ -1,0 +1,88 @@
+{% assign product = closest.product %}
+
+{% if product != blank %}
+  {% assign material = product.metafields.custom.material.value %}
+  {% assign weight = product.metafields.custom.weight.value %}
+  {% assign country = product.metafields.custom.country_of_origin %}
+  {% assign care = product.metafields.custom.care_instructions.value %}
+
+  <div class="additional-information" {{ block.shopify_attributes }}>
+    <h3 class="additional-information__title">
+      {{ block.settings.heading }}
+    </h3>
+
+    <div class="additional-information__content">
+      {% if material != blank %}
+        <div class="additional-information__row">
+          <span>Material</span>
+          <span>{{ material | escape }}</span>
+        </div>
+      {% endif %}
+      {% if weight != blank %}
+        <div class="additional-information__row">
+          <span>Weight</span>
+          <span>{{ weight | escape }}</span>
+        </div>
+      {% endif %}
+
+      {% if country != blank %}
+        <div class="additional-information__row">
+          <span>Country of Origin</span>
+          <span>{{ country | escape }}</span>
+        </div>
+      {% endif %}
+
+       {% if care != blank %}
+        <div class="additional-information__row">
+          <span>Care Instructions</span>
+          <span>{{ care | escape }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .additional-information {
+    width: 100%;
+  }
+
+  .additional-information__title {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .additional-information__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 14px;
+  }
+
+  .additional-information__row span:last-child {
+    text-align: right;
+    font-weight: 500;
+  }
+{% endstylesheet %}
+
+{% schema %}
+    {
+        "name": "Additional Information v2",
+        "settings": [
+            {
+                "type": "text",
+                "id": "heading",
+                "label": "Heading",
+                "default": "Additional Information"
+            }
+        ],
+        "presets": [
+            {
+                "name": "Additional Information v2",
+                "category": "Product"
+            }
+        ]
+    }
+{% endschema %}

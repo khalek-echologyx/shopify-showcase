@@ -1,0 +1,41 @@
+{% assign product = closest.product %}
+
+{% if product != blank and product.vendor != blank %}
+  <div
+    class="product-brand"
+    {{ block.shopify_attributes }}
+  >
+    {{ product.vendor }}
+    {% if block.settings.additional_text != blank %}
+      <span>{{ block.settings.additional_text }}</span>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .product-brand {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product brand",
+  "settings": [
+    {
+      "type": "text",
+      "id": "additional_text",
+      "label": "Additional text",
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Brand v2",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

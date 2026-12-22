@@ -1,0 +1,143 @@
+{% liquid
+  assign product = closest.product
+  assign variant = product.selected_or_first_available_variant
+  assign product_form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign minimum_quantity = variant.quantity_rule.min | default: 1
+  assign increment_quantity = variant.quantity_rule.increment | default: 1
+%}
+
+<div class="product-quantity" {{ block.shopify_attributes }}>
+    <label for="Quantity-{{ block.id }}" class="product-quantity__label">
+        {{ block.settings.label }}
+    </label>
+
+    <div class="product-quantity__wrapper">
+        <button type="button" class="product-quantity__button" data-quantity-minus aria-label="Decrease quantity" form="{{ product_form_id }}">
+            -
+        </button>
+        <input type="number" id="Quantity-{{ block.id }}" class="product-quantity-input" name="quantity" value="{{ minimum_quantity }}" min="{{ minimum_quantity }}" max="{{ variant.quantity_rule.max }}" step="{{ increment_quantity }}" data-quantity-input form="{{ product_form_id }}">
+        <button type="button" class="product-quantity__button" data-quantity-plus aria-label="Increase quantity" form="{{ product_form_id }}">
+            +
+        </button>
+    </div>
+</div>
+
+{% stylesheet %}
+  .product-quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .product-quantity__label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .product-quantity__wrapper {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .product-quantity__button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: #f5f5f5;
+    cursor: pointer;
+    font-size: 20px;
+  }
+
+  .product-quantity-input {
+    width: 55px;
+    height: 40px;
+    border: 0;
+    text-align: center;
+    font-size: 15px;
+    appearance: textfield;
+  }
+
+  .product-quantity-input::-webkit-inner-spin-button,
+  .product-quantity-input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function(event) {
+    if (!(event.target instanceof Element)) return;
+
+    var plusButton = event.target.closest('[data-quantity-plus]');
+    var minusButton = event.target.closest('[data-quantity-minus]');
+
+    if (!plusButton && !minusButton) return;
+
+    var wrapper = event.target.closest('.product-quantity');
+    if (!wrapper) return;
+
+    var input = wrapper.querySelector('[data-quantity-input]');
+    var min = parseInt(input.min, 10) || 1;
+    var max = input.max ? parseInt(input.max, 10) : null;
+    var step = parseInt(input.step, 10) || 1;
+    var currentValue = parseInt(input.value, 10) || min;
+    var nextValue = currentValue;
+
+    if (plusButton) {
+      nextValue = currentValue + step;
+    }
+
+    if (minusButton) {
+      nextValue = currentValue - step;
+    }
+
+    nextValue = Math.max(min, nextValue);
+    if (max !== null) nextValue = Math.min(max, nextValue);
+    input.value = nextValue;
+
+    input.dispatchEvent(new Event('change', {
+      bubbles: true
+    }));
+  });
+
+  document.addEventListener('change', function(event) {
+    if (!event.target.matches('[data-quantity-input]')) return;
+
+    var input = event.target;
+    var value = parseInt(input.value, 10);
+    var min = parseInt(input.min, 10) || 1;
+    var max = input.max ? parseInt(input.max, 10) : null;
+    var step = parseInt(input.step, 10) || 1;
+
+    if (isNaN(value)) value = min;
+    value = Math.max(min, value);
+    if (max !== null) value = Math.min(max, value);
+    if ((value - min) % step !== 0) {
+      value = min + Math.floor((value - min) / step) * step;
+    }
+    input.value = value;
+  });
+{% endjavascript %}
+
+{% schema %}
+    {
+        "name": "Quantity Selector v2",
+        "settings": [
+            {
+                "type": "text",
+                "label": "Label",
+                "id": "label",
+                "default": "Quantity"
+            }
+        ],
+        "presets": [
+            {
+                "name": "Quantity selector v2"
+            }
+        ]
+    }
+{% endschema %}

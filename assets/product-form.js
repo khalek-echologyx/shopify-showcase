@@ -335,7 +335,25 @@ class ProductFormComponent extends Component {
 
   /** @returns {number} */
   #getQuantity() {
-    return Number(this.refs.quantitySelector?.getValue?.()) || Number(this.dataset.quantityDefault) || 1;
+    const form = this.querySelector('form');
+    const customQuantityInput = Array.from(form?.elements ?? []).find(
+      (element) => element instanceof HTMLInputElement && element.hasAttribute('data-quantity-input')
+    );
+    if (customQuantityInput instanceof HTMLInputElement) {
+      const quantity = Number(customQuantityInput.value);
+      if (quantity > 0) return quantity;
+    }
+
+    const quantitySelectorValue = Number(this.refs.quantitySelector?.getValue?.());
+    if (quantitySelectorValue > 0) return quantitySelectorValue;
+
+    const quantityInput = form?.elements.namedItem('quantity');
+    if (quantityInput instanceof HTMLInputElement) {
+      const quantity = Number(quantityInput.value);
+      if (quantity > 0) return quantity;
+    }
+
+    return Number(this.dataset.quantityDefault) || 1;
   }
 
   /** @returns {QueuedAddToCartItem} */
@@ -424,6 +442,8 @@ class ProductFormComponent extends Component {
     }
     if (overrideQuantity !== undefined) {
       formData.set('quantity', overrideQuantity.toString());
+    } else {
+      formData.set('quantity', this.#getQuantity().toString());
     }
 
     const cartItemsComponents = document.querySelectorAll('cart-items-component');

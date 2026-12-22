@@ -1,0 +1,45 @@
+{% assign product = closest.product %}
+<div>
+    <h1>{{ product.title }}</h1>
+    {{ block.settings.product_title }}
+</div>
+
+{% schema %}
+    {
+        "name": "Product Title V2",
+        "settings": [
+            {
+                "type": "text",
+                "id": "product_title",
+                "label": "Product Title",
+                "default": "<p>Product title</p>"
+            },
+            {
+                "type": "select",
+                "id": "alignment",
+                "label": "Alignment",
+                "options": [
+                    {
+                        "value": "left",
+                        "label": "Left"
+                    },
+                    {
+                        "value": "center",
+                        "label": "Center"
+                    },
+                    {
+                        "value": "right",
+                        "label": "Right"
+                    }
+                ],
+                "default": "left"
+            }
+        ],
+        "presets": [
+            {
+              "name": "Product title v2",
+              "category": "product"
+            }
+        ]
+    }
+{% endschema %}

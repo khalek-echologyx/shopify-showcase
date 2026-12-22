@@ -1,0 +1,23 @@
+<div>
+    <div>Product Info</div>
+    {% content_for 'blocks' %}
+</div>
+
+
+{% schema %}
+    {
+        "name": "Product Title and others",
+        "settings": [],
+        "blocks": [
+            {
+                "type": "@theme"
+            }
+        ],
+        "presets": [
+            {
+                "name": "Product Details Info",
+                "category": "product"
+            }
+        ]
+    }
+{% endschema %}

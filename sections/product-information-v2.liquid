@@ -1,0 +1,52 @@
+<div class="product-information-v2">
+    <div class="container">
+        <div class="all-blocks">
+            {% content_for 'blocks' %}
+        </div>
+    </div>
+</div>
+
+{% schema %}
+{
+  "name": "New Product Details",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New Product Details"
+    }
+  ],
+  "blocks": [
+    {
+        "type": "@theme"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Details v2",
+      "settings": {
+        "heading": "Summer Collection"
+      }
+    }
+  ]
+}
+{% endschema %}
+
+{% stylesheet %}
+    .product-information-v2 {
+        background-color: #f5f5f5;
+    }
+    .product-information-v2 .container{
+        border: 1px solid red;
+        width: 1440px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .product-information-v2 .all-blocks{
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+{% endstylesheet %}
