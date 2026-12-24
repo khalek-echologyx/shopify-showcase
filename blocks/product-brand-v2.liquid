@@ -4,6 +4,14 @@
   <div
     class="product-brand"
     {{ block.shopify_attributes }}
+    style="
+      --brand-font-size: {{ block.settings.font_size }}px;
+      --brand-font-weight: {{ block.settings.font_weight }};
+      --brand-color: {{ block.settings.color }};
+      --brand-text-alignment: {{ block.settings.text_alignment }};
+      --brand-text-transform: {{ block.settings.text_transform }};
+      --brand-letter-spacing: {{ block.settings.letter_spacing }}px;
+    "
   >
     {{ product.vendor }}
     {% if block.settings.additional_text != blank %}
@@ -14,10 +22,12 @@
 
 {% stylesheet %}
   .product-brand {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-size: var(--brand-font-size, 12px);
+    font-weight: var(--brand-font-weight, 700);
+    color: var(--brand-color, inherit);
+    text-align: var(--brand-text-alignment, left);
+    text-transform: var(--brand-text-transform, uppercase);
+    letter-spacing: var(--brand-letter-spacing, 0.5px);
   }
 {% endstylesheet %}
 
@@ -28,7 +38,101 @@
     {
       "type": "text",
       "id": "additional_text",
-      "label": "Additional text",
+      "label": "Additional text"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 36,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "color",
+      "id": "color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "Lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "default": 0.5,
+      "unit": "px"
     }
   ],
   "presets": [
