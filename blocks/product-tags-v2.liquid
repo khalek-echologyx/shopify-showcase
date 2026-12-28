@@ -1,0 +1,188 @@
+{% assign product_tags = closest.product.tags %}
+
+{% if product_tags.size > 0 %}
+  <div
+    class="product-tags"
+    style="
+      --tag-font-size: {{ block.settings.font_size }}px;
+      --tag-font-weight: {{ block.settings.font_weight }};
+      --tag-text-color: {{ block.settings.text_color }};
+      --tag-bg-color: {{ block.settings.background_color }};
+      --tag-border-radius: {{ block.settings.border_radius }}px;
+      --tag-padding-y: {{ block.settings.padding_y }}px;
+      --tag-padding-x: {{ block.settings.padding_x }}px;
+      --tag-gap: {{ block.settings.gap }}px;
+      --tag-text-align: {{ block.settings.text_alignment }};
+      --tag-justify-content: {{ block.settings.horizontal_alignment }};
+    "
+    {{ block.shopify_attributes }}>
+    {% for tag in product_tags %}
+      <span class="product-tags__item">{{ tag | escape }}</span>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .product-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tag-gap, 8px);
+    justify-content: var(--tag-justify-content, flex-start);
+    margin-block: 8px;
+  }
+
+  .product-tags__item {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--tag-padding-y, 5px) var(--tag-padding-x, 12px);
+    background-color: var(--tag-bg-color, #f3f3f3);
+    color: var(--tag-text-color, #333333);
+    border-radius: var(--tag-border-radius, 0px);
+    font-size: var(--tag-font-size, 12px);
+    font-weight: var(--tag-font-weight, 500);
+    text-align: var(--tag-text-align, center);
+    line-height: 1.4;
+    border: 1px solid var(--tag-text-color)
+  }
+{% endstylesheet %}
+
+{% schema %}
+  {
+    "name": "Product Tags",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Typography"
+      },
+      {
+        "type": "range",
+        "id": "font_size",
+        "label": "Font size",
+        "min": 10,
+        "max": 24,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      },
+      {
+        "type": "select",
+        "id": "font_weight",
+        "label": "Font weight",
+        "options": [
+          {
+            "value": "300",
+            "label": "Light"
+          },
+          {
+            "value": "400",
+            "label": "Normal"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semi Bold"
+          }, {
+            "value": "700",
+            "label": "Bold"
+          }
+        ],
+        "default": "500"
+      },
+      {
+        "type": "select",
+        "id": "text_alignment",
+        "label": "Text alignment",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          }, {
+            "value": "center",
+            "label": "Center"
+          }, {
+            "value": "right",
+            "label": "Right"
+          }
+        ],
+        "default": "center"
+      }, {
+        "type": "header",
+        "content": "Colors"
+      }, {
+        "type": "color",
+        "id": "text_color",
+        "label": "Text color",
+        "default": "#333333"
+      }, {
+        "type": "color",
+        "id": "background_color",
+        "label": "Background color",
+        "default": "#F3F3F3"
+      }, {
+        "type": "header",
+        "content": "Layout"
+      }, {
+        "type": "select",
+        "id": "horizontal_alignment",
+        "label": "Horizontal alignment",
+        "options": [
+          {
+            "value": "flex-start",
+            "label": "Left"
+          }, {
+            "value": "center",
+            "label": "Center"
+          }, {
+            "value": "flex-end",
+            "label": "Right"
+          }
+        ],
+        "default": "flex-start"
+      }, {
+        "type": "range",
+        "id": "gap",
+        "label": "Gap between tags",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 8
+      }, {
+        "type": "range",
+        "id": "border_radius",
+        "label": "Border radius",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      }, {
+        "type": "range",
+        "id": "padding_y",
+        "label": "Vertical padding",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "default": 5
+      }, {
+        "type": "range",
+        "id": "padding_x",
+        "label": "Horizontal padding",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "default": 12
+      }
+    ],
+    "presets": [
+      {
+        "name": "Product Tags"
+      }
+    ]
+  }
+{% endschema %}

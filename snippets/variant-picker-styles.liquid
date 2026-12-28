@@ -523,4 +523,54 @@
   .variant-option__button-label--has-swatch:has([data-option-available='false']):has(:checked):hover {
     background-color: inherit;
   }
+
+  /* Tag-style rectangular variant buttons: 1px solid border, no radius, 2px solid border when selected, no solid fill */
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch) {
+    --options-border-radius: 0;
+    --options-border-width: 1px;
+
+    border: 1px solid var(--color-variant-border);
+    border-radius: 0;
+    background-color: var(--color-variant-background, transparent);
+    color: var(--color-variant-text);
+    padding: 0;
+  }
+
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch)::before {
+    display: none;
+  }
+
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch)
+    .variant-option__button-label__pill {
+    display: none;
+  }
+
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch):hover {
+    border-color: var(--color-variant-hover-border);
+    background-color: var(--color-variant-hover-background, transparent);
+    color: var(--color-variant-hover-text);
+  }
+
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch):has(:checked),
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch):has(:checked):hover {
+    --options-border-width: 2px;
+
+    border: 2px solid var(--color-selected-variant-border, #000000);
+    background-color: var(--color-variant-background, transparent);
+    color: var(--color-variant-text);
+  }
+
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch):has([data-option-available='false']):has(:checked),
+  .variant-option--buttons:not(.variant-option--swatches)
+    .variant-option__button-label:not(.variant-option__button-label--has-swatch):has([data-option-available='false']):has(:checked):hover {
+    background-color: var(--color-variant-background, transparent);
+    color: rgb(var(--color-variant-text-rgb) / var(--opacity-60));
+  }
 {% endstylesheet %}

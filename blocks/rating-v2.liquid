@@ -1,0 +1,198 @@
+{% liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+
+  assign rating_metafield = product.metafields.custom.rating.value
+  assign rating_value = rating_metafield.rating | default: rating_metafield
+  assign scale_max = rating_metafield.scale_max | default: 5 | plus: 0
+  assign review_count = product.metafields.custom.review_count.value
+%}
+
+{% if rating_value != blank %}
+  {% liquid
+    assign numeric_rating = rating_value | plus: 0
+    assign full_stars = numeric_rating | floor
+    assign decimal = numeric_rating | modulo: 1
+    assign has_half_star = false
+
+    if decimal >= 0.3 and decimal <= 0.7
+      assign has_half_star = true
+    elsif decimal > 0.7
+      assign full_stars = full_stars | plus: 1
+    endif
+
+    assign half_gradient_id = 'rating-v2-half-' | append: block.id
+  %}
+
+  <div
+    class="product-rating product-rating--{{ block.id }}"
+    style="
+      --rating-star-size: {{ block.settings.star_size }}px;
+      --rating-star-color: {{ block.settings.star_color }};
+      --rating-empty-star-color: {{ block.settings.empty_star_color }};
+      --rating-text-color: {{ block.settings.text_color }};
+      --rating-font-size: {{ block.settings.font_size }}px;
+      --rating-justify: {{ block.settings.alignment }};
+    "
+    aria-label="Rated {{ numeric_rating | round: 1 }} out of {{ scale_max }}{% if review_count != blank %}, {{ review_count }} reviews{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    <div class="product-rating__stars" aria-hidden="true">
+      <svg class="visually-hidden" width="0" height="0" aria-hidden="true">
+        <defs>
+          <linearGradient id="{{ half_gradient_id }}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="50%" stop-color="var(--rating-star-color, #f59e0b)" />
+            <stop offset="50%" stop-color="var(--rating-empty-star-color, #d4d4d4)" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {% assign half_star_index = full_stars | plus: 1 %}
+      {% for i in (1..scale_max) %}
+        {% liquid
+          if i <= full_stars
+            assign star_fill = 'var(--rating-star-color, #f59e0b)'
+          elsif has_half_star and i == half_star_index
+            assign star_fill = 'url(#' | append: half_gradient_id | append: ')'
+          else
+            assign star_fill = 'var(--rating-empty-star-color, #d4d4d4)'
+          endif
+        %}
+        <svg
+          class="product-rating__star"
+          viewBox="0 0 24 24"
+          fill="{{ star_fill }}"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M12 2.25l2.95 5.98 6.6.96-4.77 4.65 1.13 6.57L12 17.3l-5.91 3.11 1.13-6.57L2.45 9.19l6.6-.96L12 2.25z" />
+        </svg>
+      {% endfor %}
+    </div>
+
+    {% if block.settings.show_rating_value %}
+      <span class="product-rating__score">{{ numeric_rating | round: 1 }}</span>
+    {% endif %}
+
+    {% if block.settings.show_review_count and review_count != blank %}
+      <span class="product-rating__count">({{ review_count }})</span>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .product-rating {
+    display: flex;
+    align-items: center;
+    justify-content: var(--rating-justify, flex-start);
+    gap: 6px;
+    color: var(--rating-text-color, #111111);
+    font-size: var(--rating-font-size, 14px);
+    line-height: 1.2;
+  }
+
+  .product-rating__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .product-rating__star {
+    width: var(--rating-star-size, 16px);
+    height: var(--rating-star-size, 16px);
+    flex-shrink: 0;
+  }
+
+  .product-rating__score {
+    font-weight: 600;
+  }
+
+  .product-rating__count {
+    opacity: 0.8;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product Rating V2",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_rating_value",
+      "label": "Show rating value",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_review_count",
+      "label": "Show review count",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "star_size",
+      "label": "Star size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Filled star color",
+      "default": "#f59e0b"
+    },
+    {
+      "type": "color",
+      "id": "empty_star_color",
+      "label": "Empty star color",
+      "default": "#d4d4d4"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111111"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        {
+          "value": "flex-start",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "flex-end",
+          "label": "Right"
+        }
+      ],
+      "default": "flex-start"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Rating v2",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
