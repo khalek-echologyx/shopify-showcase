@@ -99,7 +99,11 @@ class CustomMediaGallery extends Component {
     if (!mediaId) return;
 
     const index = this.refs.slides.findIndex((slide) => slide.dataset.mediaId === String(mediaId));
-    if (index !== -1) this.goTo(index);
+    if (index === -1) return;
+
+    // The desktop grid shows the selected photo first, the slider scrolls to it
+    this.refs.slides.forEach((slide, i) => slide.toggleAttribute('data-selected', i === index));
+    this.goTo(index);
   };
 }
 

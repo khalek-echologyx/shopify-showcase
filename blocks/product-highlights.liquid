@@ -1,0 +1,161 @@
+{%- doc -%}
+  Boxed list of short product highlights, separated by dividers.
+
+  A product can have its own highlights through the product metafield
+  custom.product_highlights (single line text, list of values). When it is filled in,
+  it replaces the default lines from the block settings.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign lines = closest.product.metafields.custom.product_highlights.value
+  if lines == blank
+    assign lines = s.highlights | newline_to_br | split: '<br />'
+  endif
+-%}
+
+{%- capture items -%}
+  {%- for line in lines -%}
+    {%- assign line_text = line | strip -%}
+    {%- if line_text != blank -%}
+      <li class="product-highlights__item">{{ line_text | escape }}</li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if items != blank -%}
+  <ul
+    class="product-highlights{% if s.show_box %} product-highlights--boxed{% endif %}{% if s.show_dividers %} product-highlights--divided{% endif %}"
+    role="list"
+    style="
+      --highlights-font: {{ s.font_size }}px;
+      --highlights-space: {{ s.row_padding }}px;
+      --highlights-radius: {{ s.border_radius }}px;
+      {% if s.text_color != blank %}--highlights-color: {{ s.text_color }};{% endif %}
+      {% if s.border_color != blank %}--highlights-border: {{ s.border_color }};{% endif %}
+      {% if s.background_color != blank %}--highlights-background: {{ s.background_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {{ items }}
+  </ul>
+{%- elsif request.design_mode -%}
+  <div {{ block.shopify_attributes }}>Product highlights: add at least one line.</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-highlights {
+    --highlights-line: 1px solid var(--highlights-border, rgb(0 0 0 / 0.15));
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--highlights-color, inherit);
+    background: var(--highlights-background, transparent);
+    border-radius: var(--highlights-radius);
+    font-size: var(--highlights-font);
+    line-height: 1.4;
+  }
+
+  .product-highlights--boxed {
+    padding-inline: 16px;
+    border: var(--highlights-line);
+  }
+
+  .product-highlights__item {
+    margin: 0;
+    padding-block: var(--highlights-space);
+  }
+
+  .product-highlights--divided .product-highlights__item + .product-highlights__item {
+    border-top: var(--highlights-line);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product highlights",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "These lines show on every product. To give a product its own, fill in its Product highlights metafield (custom.product_highlights)."
+    },
+    {
+      "type": "textarea",
+      "id": "highlights",
+      "label": "Default highlights",
+      "info": "One per line",
+      "default": "Material and feel\nKey feature or rating\nMain measurement\nFit or style detail"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_box",
+      "label": "Show box",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dividers",
+      "label": "Show dividers",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "row_padding",
+      "label": "Row spacing",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border and divider color"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product highlights",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

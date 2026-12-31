@@ -1,5 +1,7 @@
 {% doc %}
   Custom product media gallery: scroll-snap slider with arrows, thumbnails, dots, variants sync and zoom dialog.
+  Desktop (990px and up) shows every photo in a two column grid instead of the slider.
+  Other blocks can be added below the gallery. They sit outside <custom-media-gallery>, so its script ignores them.
 {% enddoc %}
 
 {% liquid
@@ -13,161 +15,186 @@
   endif
 %}
 
-{% if product.media.size > 0 %}
-  <script src="{{ 'pdp-image-gallery.js' | asset_url}}" type="module"></script>
+{%- capture blocks_below -%}
+  {%- content_for 'blocks' -%}
+{%- endcapture -%}
 
-  <custom-media-gallery
-    class="custom-media-gallery"
-    style="
-      --gallery-aspect-ratio: {{ block.settings.aspect_ratio }}
-      --gallery-fit: {{ block.settings.media_fit }};
-      --gallery-radius: {{ block.settings.media_radius }}px;
-      --gallery-background: {{ block.settings.background_color }};
-      --gallery-thumbnail-width: {{ block.settings.thumbnail_width }}px;
-    "
-    {{ block.shopify_attributes }}
-  >
-    {%- if block.settings.zoom -%}
-      <dialog class="custom-media-gallery__zoom" ref="zoomDialog">
-        <button
-          type="button"
-          class="custom-media-gallery__zoom-close"
-          on:click="/closeZoom"
-          aria-label="{{ 'actions.close' | t }}"
-        >
-          {{- 'icon-close.svg' | inline_asset_content -}}
-        </button>
-        <ul class="custom-media-gallery__zoom-list">
-          {%- for media in product.media -%}
-            <li ref="zoomSlides[]">
-              {%- if media.media_type == 'image' -%}
-                {{
-                  media
-                  | image_url: width: 2400
-                  | image_tag: loading: 'lazy', widths: '1200, 1800, 2400', sizes: '100vw'
-                }}
-              {%- else -%}
-                {{ media | media_tag: image_size: '2400x' }}
-              {%- endif -%}
-            </li>
-          {%- endfor -%}
-        </ul>
-      </dialog>
-    {%- endif -%}
+<div class="custom-media-gallery-wrapper" {{ block.shopify_attributes }}>
+  {% if product.media.size > 0 %}
+    <script src="{{ 'pdp-image-gallery.js' | asset_url}}" type="module"></script>
 
-    <div class="custom-media-gallery__viewport">
-      <ul class="custom-media-gallery__track" ref="track">
-        {% for media in product.media %}
-          <li class="custom-media-gallery__slide" ref="slides[]" data-media-id="{{ media.id }}">
-            {% if media.media_type == 'image' %}
-              {% liquid
-                # Only the first visible image loads eagerly, which helps LCP
-                if forloop.index0 == start_index
-                  assign loading = 'eager'
-                  assign priority = 'high'
-                else
-                  assign loading = 'lazy'
-                  assign priority = 'auto'
-                endif
-              %}
-              {% if block.settings.zoom %}
-                <button
-                  type="button"
-                  class="custom-media-gallery__zoom-trigger"
-                  on:click="/openZoom/{{ forloop.index0 }}"
-                  aria-label="Zoom image"
-                >
+    <custom-media-gallery
+      class="custom-media-gallery"
+      style="
+        --gallery-aspect-ratio: {{ block.settings.aspect_ratio }}
+        --gallery-fit: {{ block.settings.media_fit }};
+        --gallery-radius: {{ block.settings.media_radius }}px;
+        --gallery-background: {{ block.settings.background_color }};
+        --gallery-thumbnail-width: {{ block.settings.thumbnail_width }}px;
+        --gallery-desktop-ratio: {{ block.settings.aspect_ratio }};
+        --gallery-desktop-fit: {{ block.settings.media_fit }};
+        --gallery-desktop-gap: {{ block.settings.desktop_gap }}px;
+        --gallery-desktop-radius: {{ block.settings.desktop_radius }}px;
+      "
+    >
+      {%- if block.settings.zoom -%}
+        <dialog class="custom-media-gallery__zoom" ref="zoomDialog">
+          <button
+            type="button"
+            class="custom-media-gallery__zoom-close"
+            on:click="/closeZoom"
+            aria-label="{{ 'actions.close' | t }}"
+          >
+            {{- 'icon-close.svg' | inline_asset_content -}}
+          </button>
+          <ul class="custom-media-gallery__zoom-list">
+            {%- for media in product.media -%}
+              <li ref="zoomSlides[]">
+                {%- if media.media_type == 'image' -%}
+                  {{
+                    media
+                    | image_url: width: 2400
+                    | image_tag: loading: 'lazy', widths: '1200, 1800, 2400', sizes: '100vw'
+                  }}
+                {%- else -%}
+                  {{ media | media_tag: image_size: '2400x' }}
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </dialog>
+      {%- endif -%}
+
+      <div class="custom-media-gallery__viewport">
+        <ul class="custom-media-gallery__track" ref="track">
+          {% for media in product.media %}
+            <li
+              class="custom-media-gallery__slide"
+              ref="slides[]"
+              data-media-id="{{ media.id }}"
+              {% if forloop.index0 == start_index %}data-selected{% endif %}
+            >
+              {% if media.media_type == 'image' %}
+                {% liquid
+                  # Only the first visible image loads eagerly, which helps LCP
+                  if forloop.index0 == start_index
+                    assign loading = 'eager'
+                    assign priority = 'high'
+                  else
+                    assign loading = 'lazy'
+                    assign priority = 'auto'
+                  endif
+                %}
+                {% if block.settings.zoom %}
+                  <button
+                    type="button"
+                    class="custom-media-gallery__zoom-trigger"
+                    on:click="/openZoom/{{ forloop.index0 }}"
+                    aria-label="Zoom image"
+                  >
+                    {{
+                      media
+                      | image_url: width: 1600
+                      | image_tag:
+                        widths: '400, 600, 800, 1100, 1600',
+                        sizes: '(min-width: 990px) 25vw, (min-width: 750px) 50vw, 100vw',
+                        loading: loading,
+                        fetchpriority: priority
+                    }}
+                  </button>
+                {% else %}
                   {{
                     media
                     | image_url: width: 1600
                     | image_tag:
                       widths: '400, 600, 800, 1100, 1600',
-                      sizes: '(min-width: 750px) 50vw, 100vw',
+                      sizes: '(min-width: 990px) 25vw, (min-width: 750px) 50vw, 100vw',
                       loading: loading,
                       fetchpriority: priority
                   }}
-                </button>
-              {% else %}
-                {{
-                  media
-                  | image_url: width: 1600
-                  | image_tag:
-                    widths: '400, 600, 800, 1100, 1600',
-                    sizes: '(min-width: 750px) 50vw, 100vw',
-                    loading: loading,
-                    fetchpriority: priority
-                }}
-              {% endif %}
+                {% endif %}
 
-            {% else %}
-              {{ media | media_tag: image_size: '1600x' }}
-            {% endif %}
-          </li>
-        {% endfor %}
-      </ul>
+              {% else %}
+                {{ media | media_tag: image_size: '1600x' }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+
+        {%- if product.media.size > 1 -%}
+          <button
+            type="button"
+            class="custom-media-gallery__arrow custom-media-gallery__arrow--previous"
+            ref="previous"
+            on:click="/previous"
+            aria-label="Previous slide"
+          >
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </button>
+          <button
+            type="button"
+            class="custom-media-gallery__arrow custom-media-gallery__arrow--next"
+            ref="next"
+            on:click="/next"
+            aria-label="Next slide"
+          >
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </button>
+        {%- endif -%}
+      </div>
 
       {%- if product.media.size > 1 -%}
-        <button
-          type="button"
-          class="custom-media-gallery__arrow custom-media-gallery__arrow--previous"
-          ref="previous"
-          on:click="/previous"
-          aria-label="Previous slide"
-        >
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </button>
-        <button
-          type="button"
-          class="custom-media-gallery__arrow custom-media-gallery__arrow--next"
-          ref="next"
-          on:click="/next"
-          aria-label="Next slide"
-        >
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </button>
+        <div class="custom-media-gallery__thumbnails" ref="thumbnailList">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="custom-media-gallery__thumbnail"
+              ref="thumbnails[]"
+              on:click="/goTo/{{ forloop.index0 }}"
+              aria-label="Show media {{ forloop.index }} of {{ forloop.length }}"
+              aria-current="{% if forloop.index0 == start_index %}true{% else %}false{% endif %}"
+            >
+              {{
+                media.preview_image
+                | image_url: width: 240
+                | image_tag: loading: 'lazy', widths: '120, 240', sizes: '72px'
+              }}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="custom-media-gallery__dots">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="custom-media-gallery__dot"
+              ref="dots[]"
+              on:click="/goTo/{{ forloop.index0 }}"
+              aria-label="Show media {{ forloop.index }} of {{ forloop.length }}"
+              aria-current="{% if forloop.index0 == start_index %}true{% else %}false{% endif %}"
+            ></button>
+          {%- endfor -%}
+        </div>
       {%- endif -%}
+    </custom-media-gallery>
+  {% endif %}
+
+  {%- if blocks_below != blank -%}
+    <div class="custom-media-gallery-blocks" style="--gallery-blocks-gap: {{ block.settings.blocks_gap }}px;">
+      {{ blocks_below }}
     </div>
-
-    {%- if product.media.size > 1 -%}
-      <div class="custom-media-gallery__thumbnails" ref="thumbnailList">
-        {%- for media in product.media -%}
-          <button
-            type="button"
-            class="custom-media-gallery__thumbnail"
-            ref="thumbnails[]"
-            on:click="/goTo/{{ forloop.index0 }}"
-            aria-label="Show media {{ forloop.index }} of {{ forloop.length }}"
-            aria-current="{% if forloop.index0 == start_index %}true{% else %}false{% endif %}"
-          >
-            {{
-              media.preview_image
-              | image_url: width: 240
-              | image_tag: loading: 'lazy', widths: '120, 240', sizes: '72px'
-            }}
-          </button>
-        {%- endfor -%}
-      </div>
-
-      <div class="custom-media-gallery__dots">
-        {%- for media in product.media -%}
-          <button
-            type="button"
-            class="custom-media-gallery__dot"
-            ref="dots[]"
-            on:click="/goTo/{{ forloop.index0 }}"
-            aria-label="Show media {{ forloop.index }} of {{ forloop.length }}"
-            aria-current="{% if forloop.index0 == start_index %}true{% else %}false{% endif %}"
-          ></button>
-        {%- endfor -%}
-      </div>
-    {%- endif -%}
-  </custom-media-gallery>
-{% endif %}
+  {%- endif -%}
+</div>
 
 {% schema %}
 {
   "name": "Custom media gallery",
   "tag": null,
+  "blocks": [
+    { "type": "@theme" },
+    { "type": "@app" },
+    { "type": "_divider" }
+  ],
   "settings": [
     {
       "type": "select",
@@ -214,7 +241,45 @@
       "unit": "px",
       "default": 72
     },
-    { "type": "checkbox", "id": "zoom", "label": "Enable zoom", "default": true }
+    { "type": "checkbox", "id": "zoom", "label": "Enable zoom", "default": true },
+    {
+      "type": "header",
+      "content": "Desktop grid"
+    },
+    {
+      "type": "range",
+      "id": "desktop_gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "desktop_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Blocks below the gallery"
+    },
+    {
+      "type": "range",
+      "id": "blocks_gap",
+      "label": "Spacing",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
   ],
   "presets": [
     {
@@ -226,6 +291,21 @@
 {% endschema %}
 
 {% stylesheet %}
+  .custom-media-gallery-wrapper {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .custom-media-gallery-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gallery-blocks-gap, 24px);
+  }
+
+  .custom-media-gallery + .custom-media-gallery-blocks {
+    margin-top: var(--gallery-blocks-gap, 24px);
+  }
+
   .custom-media-gallery {
     display: grid;
     gap: 12px;
@@ -355,6 +435,40 @@
 
   @media screen and (min-width: 750px) {
     .custom-media-gallery__dots {
+      display: none;
+    }
+  }
+
+  /* Desktop: two column grid. Tablet and mobile keep the slider above */
+  @media screen and (min-width: 990px) {
+    .custom-media-gallery__track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gallery-desktop-gap, 8px);
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .custom-media-gallery__slide {
+      aspect-ratio: var(--gallery-desktop-ratio, 1);
+      border-radius: var(--gallery-desktop-radius, 0);
+    }
+
+    .custom-media-gallery__slide :is(img, video, iframe, model-viewer) {
+      object-fit: var(--gallery-desktop-fit, contain);
+    }
+
+    .custom-media-gallery__slide:only-child {
+      grid-column: 1 / -1;
+    }
+
+    /* The selected variant's photo comes first */
+    .custom-media-gallery__slide[data-selected] {
+      order: -1;
+    }
+
+    .custom-media-gallery__arrow,
+    .custom-media-gallery__thumbnails {
       display: none;
     }
   }

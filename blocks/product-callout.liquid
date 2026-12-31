@@ -1,0 +1,141 @@
+{%- doc -%}
+  A single callout for the product page: small icon + one line of rich text.
+  Add the block again for more callouts. An uploaded image or SVG wins over the preset icon.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign icon_sizes = s.icon_size | append: 'px'
+  assign plain_text = s.text | strip_html | strip
+-%}
+
+{%- if plain_text != blank -%}
+  <div
+    class="product-callout"
+    style="
+      --callout-icon: {{ s.icon_size }}px;
+      --callout-font: {{ s.font_size }}px;
+      {% if s.text_color != blank %}--callout-color: {{ s.text_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- if s.icon_image != blank -%}
+      {{
+        s.icon_image
+        | image_url: width: 192
+        | image_tag: class: 'product-callout__icon', alt: '', loading: 'lazy', widths: '48, 96, 192', sizes: icon_sizes
+      }}
+    {%- elsif s.icon != 'none' -%}
+      <svg
+        class="product-callout__icon"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+        focusable="false"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {%- render 'icon', icon: s.icon -%}
+      </svg>
+    {%- endif -%}
+    <div class="product-callout__text">{{ s.text }}</div>
+  </div>
+{%- elsif request.design_mode -%}
+  <div {{ block.shopify_attributes }}>Product callout: add some text.</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-callout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: var(--callout-color, inherit);
+    font-size: var(--callout-font);
+    line-height: 1.4;
+  }
+
+  .product-callout__icon {
+    flex-shrink: 0;
+    width: var(--callout-icon);
+    height: var(--callout-icon);
+    object-fit: contain;
+  }
+
+  .product-callout__text {
+    min-width: 0;
+  }
+
+  .product-callout__text p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product callout",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Share a short message about your brand</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_image",
+      "label": "Custom icon",
+      "info": "Image or SVG. Replaces the icon below."
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "heart", "label": "Heart" },
+        { "value": "leaf", "label": "Leaf" },
+        { "value": "plant", "label": "Plant" },
+        { "value": "recycle", "label": "Recycle" },
+        { "value": "star", "label": "Star" },
+        { "value": "truck", "label": "Truck" }
+      ],
+      "default": "plant"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product callout",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

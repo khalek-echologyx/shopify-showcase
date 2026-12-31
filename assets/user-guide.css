@@ -1,0 +1,213 @@
+.user-guide {
+  display: block;
+}
+
+.user-guide__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: opacity var(--animation-speed, 0.2s) var(--animation-easing, ease);
+}
+
+.user-guide__trigger:hover {
+  opacity: 0.72;
+}
+
+.user-guide__trigger:focus-visible {
+  outline: var(--focus-outline-width, 2px) solid currentcolor;
+  outline-offset: var(--focus-outline-offset, 2px);
+}
+
+.user-guide__trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-guide__trigger-text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.user-guide__dialog {
+  width: calc(100vw - 24px);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: var(--style-border-popover, 1px solid rgba(0, 0, 0, 0.12));
+  border-radius: var(--style-border-radius-popover, 8px);
+  background-color: var(--color-background, #ffffff);
+  color: var(--color-foreground, #111111);
+  box-shadow: var(--shadow-popover, 0 16px 48px rgba(0, 0, 0, 0.16));
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.user-guide__dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideInTop var(--animation-speed, 0.25s) var(--animation-easing, ease) forwards;
+}
+
+.user-guide__dialog.dialog-closing {
+  animation: modalSlideOutTop var(--animation-speed, 0.2s) var(--animation-easing, ease) forwards;
+}
+
+.user-guide__dialog::backdrop {
+  background: rgb(var(--backdrop-color-rgb, 0 0 0) / var(--backdrop-opacity, 0.45));
+  backdrop-filter: blur(2px);
+}
+
+@media screen and (min-width: 750px) {
+  .user-guide__dialog {
+    width: min(680px, 92vw);
+    max-width: min(680px, 92vw);
+    max-height: min(85vh, 820px);
+    height: auto;
+  }
+}
+
+.user-guide__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.user-guide__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.user-guide__close {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.user-guide__close:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.user-guide__close:focus-visible {
+  outline: var(--focus-outline-width, 2px) solid currentcolor;
+  outline-offset: 2px;
+}
+
+.user-guide__body {
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media screen and (min-width: 750px) {
+  .user-guide__header {
+    padding: 18px 24px;
+  }
+
+  .user-guide__body {
+    padding: 24px;
+    gap: 28px;
+  }
+}
+
+.user-guide__table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+}
+
+.user-guide__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.user-guide__table th,
+.user-guide__table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+}
+
+.user-guide__table thead th {
+  background-color: rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+}
+
+.user-guide__table tbody th {
+  font-weight: 600;
+}
+
+.user-guide__table tbody tr:last-child th,
+.user-guide__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.user-guide__page-content {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.user-guide__video-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-guide__video-heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.user-guide__video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #000000;
+}
+
+.user-guide__video-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

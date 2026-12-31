@@ -1,88 +1,269 @@
-{% assign product = closest.product %}
+{%- doc -%}
+  Additional product information as collapsible rows, filled from the product metafields
+  custom.sustainability, custom.materials and custom.shipping_returns.
 
-{% if product != blank %}
-  {% assign material = product.metafields.custom.material.value %}
-  {% assign weight = product.metafields.custom.weight.value %}
-  {% assign country = product.metafields.custom.country_of_origin %}
-  {% assign care = product.metafields.custom.care_instructions.value %}
+  When a metafield is empty, the row uses its default text from the block settings. A row
+  with neither is hidden on the storefront and shows a hint in the theme editor.
+{%- enddoc -%}
 
-  <div class="additional-information" {{ block.shopify_attributes }}>
-    <h3 class="additional-information__title">
-      {{ block.settings.heading }}
-    </h3>
+{%- liquid
+  assign product = closest.product
+  assign metafield_keys = 'sustainability,materials,shipping_returns' | split: ','
+-%}
 
-    <div class="additional-information__content">
-      {% if material != blank %}
-        <div class="additional-information__row">
-          <span>Material</span>
-          <span>{{ material | escape }}</span>
-        </div>
-      {% endif %}
-      {% if weight != blank %}
-        <div class="additional-information__row">
-          <span>Weight</span>
-          <span>{{ weight | escape }}</span>
-        </div>
-      {% endif %}
+{%- capture rows -%}
+  {%- for i in (1..3) -%}
+    {%- liquid
+      assign title_key = 'title_' | append: i
+      assign text_key = 'text_' | append: i
+      assign row_title = block.settings[title_key]
 
-      {% if country != blank %}
-        <div class="additional-information__row">
-          <span>Country of Origin</span>
-          <span>{{ country | escape }}</span>
-        </div>
-      {% endif %}
+      assign metafield_key = metafield_keys[forloop.index0]
+      assign metafield = product.metafields.custom[metafield_key]
+      if metafield.value == blank
+        assign row_text = block.settings[text_key]
+      elsif metafield.type == 'rich_text_field'
+        assign row_text = metafield | metafield_tag
+      else
+        assign row_text = metafield.value | escape | newline_to_br
+      endif
 
-       {% if care != blank %}
-        <div class="additional-information__row">
-          <span>Care Instructions</span>
-          <span>{{ care | escape }}</span>
-        </div>
-      {% endif %}
-    </div>
+      assign plain_text = row_text | strip_html | strip
+    -%}
+    {%- if row_title != blank -%}
+      {%- if plain_text != blank or request.design_mode -%}
+        <details class="additional-information__row">
+          <summary class="additional-information__summary">
+            <span>{{ row_title | escape }}</span>
+            <svg
+              class="additional-information__icon"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M0.5 8h15" />
+              <path class="additional-information__icon-vertical" d="M8 0.5v15" />
+            </svg>
+          </summary>
+          <div class="additional-information__content rte">
+            {%- if plain_text != blank -%}
+              {{ row_text }}
+            {%- else -%}
+              <p>This row is hidden until this product's metafield or the default text is filled in.</p>
+            {%- endif -%}
+          </div>
+        </details>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if rows != blank -%}
+  <div
+    class="additional-information"
+    style="
+      --info-title-size: {{ block.settings.title_font_size }}px;
+      --info-content-size: {{ block.settings.content_font_size }}px;
+      {% if block.settings.text_color != blank %}--info-text-color: {{ block.settings.text_color }};{% endif %}
+      {% if block.settings.line_color != blank %}--info-line-color: {{ block.settings.line_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {{ rows }}
   </div>
-{% endif %}
+{%- endif -%}
 
 {% stylesheet %}
   .additional-information {
-    width: 100%;
-  }
+    --info-line: 1px solid var(--info-line-color, currentcolor);
 
-  .additional-information__title {
-    font-size: 18px;
-    margin-bottom: 12px;
+    width: 100%;
+    border-top: var(--info-line);
+    color: var(--info-text-color, inherit);
   }
 
   .additional-information__row {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid #e5e5e5;
-    font-size: 14px;
+    border-bottom: var(--info-line);
   }
 
-  .additional-information__row span:last-child {
-    text-align: right;
-    font-weight: 500;
+  .additional-information__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    color: inherit;
+    font-family: var(--font-heading--family);
+    font-size: var(--info-title-size, 20px);
+    font-weight: 400;
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .additional-information__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .additional-information__summary:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  .additional-information__icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Turns onto the horizontal line, so the plus becomes a minus */
+  .additional-information__icon-vertical {
+    transform-origin: center;
+  }
+
+  .additional-information__row[open] .additional-information__icon-vertical {
+    transform: rotate(90deg);
+  }
+
+  /* Browsers without ::details-content open and close the row without the animation */
+  @media (prefers-reduced-motion: no-preference) {
+    .additional-information__icon-vertical {
+      transition: transform 0.3s ease;
+    }
+
+    .additional-information__row::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      opacity: 0;
+      interpolate-size: allow-keywords;
+      transition: content-visibility 0.3s allow-discrete, block-size 0.3s ease, opacity 0.3s ease;
+    }
+
+    .additional-information__row[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  .additional-information__content {
+    padding-bottom: 18px;
+    font-size: var(--info-content-size, 16px);
+    line-height: 1.5;
+  }
+
+  .additional-information__content p {
+    margin-block: 0 1em;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .additional-information__content > *:last-child {
+    margin-bottom: 0;
   }
 {% endstylesheet %}
 
 {% schema %}
+{
+  "name": "Additional Information v2",
+  "settings": [
     {
-        "name": "Additional Information v2",
-        "settings": [
-            {
-                "type": "text",
-                "id": "heading",
-                "label": "Heading",
-                "default": "Additional Information"
-            }
-        ],
-        "presets": [
-            {
-                "name": "Additional Information v2",
-                "category": "Product"
-            }
-        ]
+      "type": "paragraph",
+      "content": "Each row shows the product's own metafield. Default text is used when that metafield is empty. Rows with neither are hidden on your store."
+    },
+    {
+      "type": "header",
+      "content": "Row 1"
+    },
+    {
+      "type": "text",
+      "id": "title_1",
+      "label": "Title",
+      "default": "Sustainability"
+    },
+    {
+      "type": "richtext",
+      "id": "text_1",
+      "label": "Default text",
+      "info": "Used when custom.sustainability is empty"
+    },
+    {
+      "type": "header",
+      "content": "Row 2"
+    },
+    {
+      "type": "text",
+      "id": "title_2",
+      "label": "Title",
+      "default": "Materials"
+    },
+    {
+      "type": "richtext",
+      "id": "text_2",
+      "label": "Default text",
+      "info": "Used when custom.materials is empty"
+    },
+    {
+      "type": "header",
+      "content": "Row 3"
+    },
+    {
+      "type": "text",
+      "id": "title_3",
+      "label": "Title",
+      "default": "Shipping & Returns"
+    },
+    {
+      "type": "richtext",
+      "id": "text_3",
+      "label": "Default text",
+      "info": "Used when custom.shipping_returns is empty"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "label": "Title font size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "label": "Content font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#534337"
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Line color",
+      "default": "#93846F"
     }
+  ],
+  "presets": [
+    {
+      "name": "Additional Information v2",
+      "category": "Product"
+    }
+  ]
+}
 {% endschema %}

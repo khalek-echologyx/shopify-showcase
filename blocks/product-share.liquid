@@ -1,0 +1,353 @@
+{%- doc -%}
+  Share button for the product page. Opens a popup with the product link, a copy button
+  and links to share on X, Facebook and Pinterest.
+{%- enddoc -%}
+
+{%- liquid
+  assign s = block.settings
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+
+  assign popup_id = 'ProductShare-' | append: block.id
+  assign share_url = request.origin | append: product.url
+  assign encoded_url = share_url | url_encode
+  assign encoded_title = product.title | url_encode | replace: '+', '%20'
+-%}
+
+{%- if product != blank -%}
+  <product-share
+    class="product-share"
+    style="--share-font: {{ s.font_size }}px;"
+    {{ block.shopify_attributes }}
+  >
+    <button
+      type="button"
+      class="product-share__toggle"
+      aria-expanded="false"
+      aria-controls="{{ popup_id }}"
+      data-share-toggle
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+        <path d="M8 9H4v14h16V9h-4M12 17V2.5M16 6l-4-4-4 4" />
+      </svg>
+      {{ s.button_label | default: 'Share' | escape }}
+    </button>
+
+    <div id="{{ popup_id }}" class="product-share__popup" data-share-popup hidden>
+      <div class="product-share__link">
+        <input
+          type="text"
+          class="product-share__input"
+          value="{{ share_url | escape }}"
+          aria-label="Product link"
+          readonly
+          data-share-input
+        >
+        <button type="button" class="product-share__copy" aria-label="Copy link" data-share-copy>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+            <path d="M17.5 5.5h-14V23h14zM17.5 19.5h4V1h-14v4.5" />
+          </svg>
+        </button>
+      </div>
+      <div
+        class="product-share__message"
+        role="status"
+        data-share-message
+        data-success="{{ s.success_message | default: 'Link copied!' | escape }}"
+        data-error="Error copying link."
+      ></div>
+
+      {%- if s.show_x or s.show_facebook or s.show_pinterest -%}
+        <div class="product-share__networks">
+          {%- if s.show_x -%}
+            <a
+              class="product-share__network"
+              href="https://twitter.com/intent/tweet?text={{ encoded_title }}&amp;url={{ encoded_url }}"
+              target="_blank"
+              rel="noopener"
+              aria-label="Post on X (opens in a new tab)"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                {%- render 'icon', icon: 'x' -%}
+              </svg>
+              Post
+            </a>
+          {%- endif -%}
+          {%- if s.show_facebook -%}
+            <a
+              class="product-share__network"
+              href="https://www.facebook.com/sharer.php?u={{ encoded_url }}"
+              target="_blank"
+              rel="noopener"
+              aria-label="Share on Facebook (opens in a new tab)"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                {%- render 'icon', icon: 'facebook' -%}
+              </svg>
+              Share
+            </a>
+          {%- endif -%}
+          {%- if s.show_pinterest -%}
+            {%- liquid
+              assign encoded_media = ''
+              if product.featured_image != blank
+                assign encoded_media = product.featured_image | image_url: width: 1024 | prepend: 'https:' | url_encode
+              endif
+            -%}
+            <a
+              class="product-share__network"
+              href="https://www.pinterest.com/pin/create/button/?url={{ encoded_url }}{% if encoded_media != blank %}&amp;media={{ encoded_media }}{% endif %}&amp;description={{ encoded_title }}"
+              target="_blank"
+              rel="noopener"
+              aria-label="Pin it on Pinterest (opens in a new tab)"
+            >
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+                {%- render 'icon', icon: 'pinterest' -%}
+              </svg>
+              Pin it
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </product-share>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-share {
+    display: block;
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    font-size: var(--share-font);
+    line-height: 1.4;
+  }
+
+  .product-share svg {
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+  }
+
+  .product-share__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .product-share__popup {
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-start: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    padding: 12px;
+    border: 1px solid rgb(0 0 0 / 0.15);
+    background: var(--color-background, #ffffff);
+    color: var(--color-foreground, #111111);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  }
+
+  .product-share__popup[hidden] {
+    display: none;
+  }
+
+  .product-share__link {
+    display: flex;
+    border: 1px solid rgb(0 0 0 / 0.15);
+  }
+
+  .product-share__input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+  }
+
+  .product-share__copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .product-share__message:not(:empty) {
+    margin-top: 6px;
+  }
+
+  .product-share__networks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 12px;
+  }
+
+  .product-share__network {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-share__network:hover {
+    text-decoration: underline;
+  }
+
+  .product-share :is(button, a, input):focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('product-share')) {
+    customElements.define(
+      'product-share',
+      class ProductShare extends HTMLElement {
+        connectedCallback() {
+          this.addEventListener('click', this.handleClick);
+          document.addEventListener('click', this.handleOutsideClick);
+          document.addEventListener('keydown', this.handleKeydown);
+        }
+
+        disconnectedCallback() {
+          this.removeEventListener('click', this.handleClick);
+          document.removeEventListener('click', this.handleOutsideClick);
+          document.removeEventListener('keydown', this.handleKeydown);
+          clearTimeout(this.messageTimer);
+        }
+
+        get toggle() {
+          return this.querySelector('[data-share-toggle]');
+        }
+
+        get popup() {
+          return this.querySelector('[data-share-popup]');
+        }
+
+        setOpen(open) {
+          this.popup.hidden = !open;
+          this.toggle.setAttribute('aria-expanded', String(open));
+          if (!open) this.showMessage('');
+        }
+
+        handleClick = (event) => {
+          if (event.target.closest('[data-share-toggle]')) {
+            this.setOpen(this.popup.hidden);
+          } else if (event.target.closest('[data-share-copy]')) {
+            this.copyLink();
+          } else if (event.target.closest('[data-share-input]')) {
+            event.target.select();
+          }
+        };
+
+        handleOutsideClick = (event) => {
+          if (!this.popup.hidden && !this.contains(event.target)) this.setOpen(false);
+        };
+
+        handleKeydown = (event) => {
+          if (event.key !== 'Escape' || this.popup.hidden) return;
+          const hadFocus = this.contains(document.activeElement);
+          this.setOpen(false);
+          if (hadFocus) this.toggle.focus();
+        };
+
+        async copyLink() {
+          const { success, error } = this.querySelector('[data-share-message]').dataset;
+          try {
+            await navigator.clipboard.writeText(this.querySelector('[data-share-input]').value);
+            this.showMessage(success);
+          } catch {
+            this.showMessage(error);
+          }
+        }
+
+        showMessage(text) {
+          clearTimeout(this.messageTimer);
+          this.querySelector('[data-share-message]').textContent = text;
+          if (text) this.messageTimer = setTimeout(() => this.showMessage(''), 3000);
+        }
+      }
+    );
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Product share",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Share"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Copied message",
+      "default": "Link copied!"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Share links"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_x",
+      "label": "X (Twitter)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_facebook",
+      "label": "Facebook",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pinterest",
+      "label": "Pinterest",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product share",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

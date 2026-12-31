@@ -13,7 +13,7 @@
   endif
 
   assign can_add_to_cart = false
-  assign default_button_text = block.settings.button_text | default: 'Add to cart'
+  assign default_button_text = block.settings.button_text | default: 'Add to bag'
   assign add_to_cart_text = 'products.product.unavailable' | t
 
   if variant
@@ -52,8 +52,7 @@
     --buy-btn-color: {{ block.settings.button_text_color }};
     --buy-btn-radius: {{ block.settings.button_border_radius }}px;
   "
-  {{ block.shopify_attributes }}
->
+  {{ block.shopify_attributes }}>
   {%- if product != blank -%}
     <product-form-component
       data-section-id="{{ section.id }}"
@@ -61,28 +60,25 @@
       data-product-url="{{ product.url }}"
       on:submit="/handleSubmit"
       data-quantity-default="{{ minimum_quantity }}"
-      data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
-    >
+      data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}">
       <div
         class="visually-hidden"
         aria-live="assertive"
         role="status"
         aria-atomic="true"
-        ref="liveRegion"
-      ></div>
+        ref="liveRegion"></div>
 
-      {%- form 'product', product, id: product_form_id, data-type: 'add-to-cart-form' -%}
+      {%- form 'product'
+        , product
+        , id: product_form_id
+        , data-type: 'add-to-cart-form' -%}
         <input
           type="hidden"
           name="id"
           ref="variantId"
-          value="{{ variant.id }}"
-        >
+          value="{{ variant.id }}">
 
-        <div
-          class="product-form-text__error hidden"
-          ref="addToCartTextError"
-        >
+        <div class="product-form-text__error hidden" ref="addToCartTextError">
           <span class="svg-wrapper">
             {{- 'icon-error.svg' | inline_asset_content -}}
           </span>
@@ -101,8 +97,7 @@
                   type="button"
                   class="buy-buttons-v2__qty-btn"
                   data-quantity-minus
-                  aria-label="Decrease quantity"
-                >
+                  aria-label="Decrease quantity">
                   &minus;
                 </button>
                 <input
@@ -113,32 +108,33 @@
                   value="{{ minimum_quantity }}"
                   min="{{ minimum_quantity }}"
                   {% if variant.quantity_rule.max != null %}
-                    max="{{ variant.quantity_rule.max }}"
+                  max="{{ variant.quantity_rule.max }}"
                   {% endif %}
                   step="{{ increment_quantity }}"
                   data-quantity-input
-                  aria-label="{{ block.settings.quantity_label | default: 'Quantity' }}"
-                >
+                  aria-label="{{ block.settings.quantity_label | default: 'Quantity' }}">
                 <button
                   type="button"
                   class="buy-buttons-v2__qty-btn"
                   data-quantity-plus
-                  aria-label="Increase quantity"
-                >
+                  aria-label="Increase quantity">
                   +
                 </button>
               </div>
             </div>
           {%- else -%}
-            <input type="hidden" name="quantity" value="{{ minimum_quantity }}" data-quantity-input>
+            <input
+              type="hidden"
+              name="quantity"
+              value="{{ minimum_quantity }}"
+              data-quantity-input>
           {%- endif -%}
 
           <add-to-cart-component
             class="buy-buttons-v2__atc-wrap"
             ref="addToCartButtonContainer"
             data-product-variant-media="{{ product_variant_media }}"
-            data-add-to-cart-animation="{{ settings.add_to_cart_animation }}"
-          >
+            data-add-to-cart-animation="{{ settings.add_to_cart_animation }}">
             <button
               id="BuyButtonsV2-Submit-{{ block.id }}"
               type="submit"
@@ -147,9 +143,8 @@
               on:click="/handleClick"
               class="button add-to-cart-button buy-buttons-v2__submit"
               {% unless can_add_to_cart %}
-                disabled
-              {% endunless %}
-            >
+              disabled
+              {% endunless %}>
               <span class="add-to-cart-text">
                 {{- add_to_cart_text -}}
               </span>
@@ -168,8 +163,7 @@
       <button
         type="button"
         class="button buy-buttons-v2__submit"
-        disabled
-      >
+        disabled>
         {{ 'products.product.unavailable' | t }}
       </button>
     </div>
@@ -208,18 +202,17 @@
   .buy-buttons-v2__quantity-box {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #d4d4d4;
-    border-radius: 9999px;
+    border: 1px solid;
     overflow: hidden;
     height: 44px;
-    background: #ffffff;
+    width: fit-content;
   }
 
   .buy-buttons-v2__qty-btn {
     width: 38px;
     height: 100%;
     border: 0;
-    background: #f5f5f5;
+    background: transparent;
     color: #111111;
     cursor: pointer;
     font-size: 18px;
@@ -230,16 +223,8 @@
     transition: background-color 0.15s ease;
   }
 
-  .buy-buttons-v2__qty-btn[data-quantity-minus] {
-    border-radius: 9999px 0 0 9999px;
-  }
-
-  .buy-buttons-v2__qty-btn[data-quantity-plus] {
-    border-radius: 0 9999px 9999px 0;
-  }
-
   .buy-buttons-v2__qty-btn:hover {
-    background: #e8e8e8;
+    background: rgba(218, 209, 195, 0.6);
   }
 
   .buy-buttons-v2__qty-input {
@@ -268,17 +253,17 @@
   .buy-buttons-v2__submit {
     width: 100%;
     min-height: 44px;
-    background-color: var(--buy-btn-bg, #000000);
+    background-color: #93846F;
     color: var(--buy-btn-color, #ffffff);
-    border-radius: var(--buy-btn-radius, 6px);
-    border: 1px solid var(--buy-btn-bg, #000000);
-    font-weight: 600;
+    border: 0;
+    border-radius: 0;
     cursor: pointer;
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0 20px;
+    text-transform: uppercase;
   }
 
   .buy-buttons-v2__submit:disabled {
@@ -288,45 +273,72 @@
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('click', function (event) {
+  document.addEventListener('click', function(event) {
     if (!(event.target instanceof Element)) return;
+    
+
 
     var plusButton = event.target.closest('.buy-buttons-v2__quantity [data-quantity-plus]');
     var minusButton = event.target.closest('.buy-buttons-v2__quantity [data-quantity-minus]');
-    if (!plusButton && !minusButton) return;
+    if (! plusButton && ! minusButton) return;
+    
+
 
     var wrapper = event.target.closest('.buy-buttons-v2__quantity');
-    if (!wrapper) return;
+    if (! wrapper) return;
+    
+
 
     var input = wrapper.querySelector('[data-quantity-input]');
     if (!(input instanceof HTMLInputElement)) return;
+    
+
 
     var min = parseInt(input.min, 10) || 1;
-    var max = input.max ? parseInt(input.max, 10) : null;
+    var max = input.max
+      ? parseInt(input.max, 10)
+      : null;
     var step = parseInt(input.step, 10) || 1;
     var currentValue = parseInt(input.value, 10) || min;
-    var nextValue = plusButton ? currentValue + step : currentValue - step;
+    var nextValue = plusButton
+      ? currentValue + step
+      : currentValue - step;
 
     nextValue = Math.max(min, nextValue);
-    if (max !== null) nextValue = Math.min(max, nextValue);
+    if (max !== null) 
+      nextValue = Math.min(max, nextValue);
+    
+
 
     input.value = String(nextValue);
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.dispatchEvent(new Event('change', {bubbles: true}));
   });
 
-  document.addEventListener('change', function (event) {
+  document.addEventListener('change', function(event) {
     if (!(event.target instanceof HTMLInputElement)) return;
-    if (!event.target.matches('.buy-buttons-v2__quantity [data-quantity-input]')) return;
+    
+
+    if (! event.target.matches('.buy-buttons-v2__quantity [data-quantity-input]')) return;
+    
+
 
     var input = event.target;
     var value = parseInt(input.value, 10);
     var min = parseInt(input.min, 10) || 1;
-    var max = input.max ? parseInt(input.max, 10) : null;
+    var max = input.max
+      ? parseInt(input.max, 10)
+      : null;
     var step = parseInt(input.step, 10) || 1;
 
-    if (isNaN(value)) value = min;
+    if (isNaN(value)) 
+      value = min;
+    
+
     value = Math.max(min, value);
-    if (max !== null) value = Math.min(max, value);
+    if (max !== null) 
+      value = Math.min(max, value);
+    
+
     if ((value - min) % step !== 0) {
       value = min + Math.floor((value - min) / step) * step;
     }
@@ -336,61 +348,58 @@
 {% endjavascript %}
 
 {% schema %}
-{
-  "name": "Buy Buttons V2",
-  "settings": [
-    {
-      "type": "checkbox",
-      "id": "show_quantity",
-      "label": "Show quantity selector",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "quantity_label",
-      "label": "Quantity label",
-      "default": "Quantity"
-    },
-    {
-      "type": "text",
-      "id": "button_text",
-      "label": "Button text",
-      "default": "Add to cart"
-    },
-    {
-      "type": "checkbox",
-      "id": "stack_controls",
-      "label": "Stack quantity and button",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "button_background",
-      "label": "Button background",
-      "default": "#000000"
-    },
-    {
-      "type": "color",
-      "id": "button_text_color",
-      "label": "Button text color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "range",
-      "id": "button_border_radius",
-      "label": "Border radius",
-      "min": 0,
-      "max": 30,
-      "step": 1,
-      "default": 6,
-      "unit": "px"
-    }
-  ],
-  "presets": [
-    {
-      "name": "Buy Buttons v2",
-      "category": "Product"
-    }
-  ]
-}
+  {
+    "name": "Buy Buttons V2",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_quantity",
+        "label": "Show quantity selector",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "quantity_label",
+        "label": "Quantity label",
+        "default": "Quantity"
+      },
+      {
+        "type": "text",
+        "id": "button_text",
+        "label": "Button text",
+        "default": "Add to bag"
+      },
+      {
+        "type": "checkbox",
+        "id": "stack_controls",
+        "label": "Stack quantity and button",
+        "default": false
+      }, {
+        "type": "color",
+        "id": "button_background",
+        "label": "Button background",
+        "default": "#000000"
+      }, {
+        "type": "color",
+        "id": "button_text_color",
+        "label": "Button text color",
+        "default": "#ffffff"
+      }, {
+        "type": "range",
+        "id": "button_border_radius",
+        "label": "Border radius",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "default": 6,
+        "unit": "px"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Buy Buttons v2",
+        "category": "Product"
+      }
+    ]
+  }
 {% endschema %}

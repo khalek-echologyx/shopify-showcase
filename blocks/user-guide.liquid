@@ -1,0 +1,222 @@
+{% liquid
+  assign block_settings = block.settings
+  assign is_enabled = block_settings.enable_user_guide
+  assign link_label = block_settings.link_label | default: 'Size Guide'
+  assign modal_heading = block_settings.modal_heading | default: 'Size Guide'
+  assign video_heading = block_settings.video_heading | default: 'How to Measure'
+  assign show_video = block_settings.show_video
+  assign youtube_video = block_settings.youtube_url
+  assign size_guide_page = block_settings.size_guide_page
+  assign dialog_heading_id = 'UserGuideHeading-' | append: block.id
+
+  assign raw_headers = block_settings.size_chart_headers | split: '|'
+  assign raw_rows = block_settings.size_chart_rows | newline_to_br | split: '<br />'
+%}
+
+{% if is_enabled %}
+  {{ 'user-guide.css' | asset_url | stylesheet_tag }}
+
+  <script
+    src="{{ 'user-guide.js' | asset_url }}"
+    type="module"
+  ></script>
+
+  {% render 'dialog-styles' %}
+
+  <user-guide-dialog
+    class="user-guide"
+    {{ block.shopify_attributes }}
+  >
+    <button
+      type="button"
+      on:click="/showDialog"
+      class="user-guide__trigger"
+      aria-haspopup="dialog"
+    >
+      <span class="user-guide__trigger-icon" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M3 7H21V17H3V7Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M7 7V11M11 7V10M15 7V11M19 7V10"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      <span class="user-guide__trigger-text">{{ link_label | escape }}</span>
+    </button>
+
+    <dialog
+      ref="dialog"
+      class="user-guide__dialog dialog-modal"
+      scroll-lock
+      aria-modal="true"
+      aria-labelledby="{{ dialog_heading_id }}"
+    >
+      <header class="user-guide__header">
+        <h2
+          id="{{ dialog_heading_id }}"
+          class="user-guide__title"
+        >
+          {{ modal_heading | escape }}
+        </h2>
+        <button
+          type="button"
+          ref="closeButton"
+          on:click="/closeDialog"
+          class="user-guide__close"
+          aria-label="{{ 'accessibility.close_dialog' | t }}"
+        >
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </button>
+      </header>
+
+      <div class="user-guide__body">
+        {% if size_guide_page != blank and size_guide_page.content != blank %}
+          <div class="user-guide__page-content rte">
+            {{ size_guide_page.content }}
+          </div>
+        {% elsif raw_headers.size > 0 and raw_rows.size > 0 %}
+          <div
+            class="user-guide__table-wrapper"
+            role="region"
+            aria-label="{{ modal_heading | escape }}"
+            tabindex="0"
+          >
+            <table class="user-guide__table">
+              <thead>
+                <tr>
+                  {% for header in raw_headers %}
+                    <th scope="col">{{ header | strip | escape }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in raw_rows %}
+                  {% assign clean_row = row | strip %}
+                  {% if clean_row != blank %}
+                    {% assign cells = clean_row | split: '|' %}
+                    <tr>
+                      {% for cell in cells %}
+                        {% if forloop.first %}
+                          <th scope="row">{{ cell | strip | escape }}</th>
+                        {% else %}
+                          <td>{{ cell | strip | escape }}</td>
+                        {% endif %}
+                      {% endfor %}
+                    </tr>
+                  {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+
+        {% if show_video and youtube_video != blank and youtube_video.id != blank %}
+          <section class="user-guide__video-section" aria-label="{{ video_heading | escape }}">
+            <h3 class="user-guide__video-heading">{{ video_heading | escape }}</h3>
+            <div class="user-guide__video-container">
+              <iframe
+                class="user-guide__video-iframe"
+                data-user-guide-video
+                data-src="https://www.youtube-nocookie.com/embed/{{ youtube_video.id | escape }}?rel=0"
+                title="{{ video_heading | escape }}"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </dialog>
+  </user-guide-dialog>
+{% endif %}
+
+{% schema %}
+{
+  "name": "User Guide",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_user_guide",
+      "label": "Enable User Guide",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Size Guide"
+    },
+    {
+      "type": "text",
+      "id": "modal_heading",
+      "label": "Modal heading",
+      "default": "Size Guide"
+    },
+    {
+      "type": "header",
+      "content": "Size Chart"
+    },
+    {
+      "type": "text",
+      "id": "size_chart_headers",
+      "label": "Table columns (separated by |)",
+      "default": "Size | Chest | Waist | Hip | Length"
+    },
+    {
+      "type": "textarea",
+      "id": "size_chart_rows",
+      "label": "Table rows (one row per line, values separated by |)",
+      "default": "S | 36 | 30 | 36 | 27\nM | 38 | 32 | 38 | 28\nL | 40 | 34 | 40 | 29\nXL | 42 | 36 | 42 | 30\nXXL | 44 | 38 | 44 | 31"
+    },
+    {
+      "type": "page",
+      "id": "size_guide_page",
+      "label": "Optional size guide page (overrides table above)"
+    },
+    {
+      "type": "header",
+      "content": "Tutorial Video"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_video",
+      "label": "Show tutorial video",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "video_heading",
+      "label": "Video section heading",
+      "default": "How to Measure"
+    },
+    {
+      "type": "video_url",
+      "id": "youtube_url",
+      "label": "YouTube video URL",
+      "accept": ["youtube"]
+    }
+  ],
+  "presets": [
+    {
+      "name": "User Guide",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
